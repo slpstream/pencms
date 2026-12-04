@@ -1,0 +1,167 @@
+{
+  "type": "native",
+  "name": "MasterGrade",
+  "version": "1.0.0",
+  "author": "MasterGrade",
+  "license": "MIT",
+  "description": "Dark-only MasterGrade news theme. Rajdhani on olive black, a chartreuse signal, and a full-bleed still for the lead story. No light mode.",
+  "editor_skin": "mgrade",
+  "editor_skin_base": [],
+  "color_mode": "dark",
+  "supports": {
+    "toc": true,
+    "hero_image": true,
+    "composite": true,
+    "seo_meta": true,
+    "custom_fonts": true,
+    "sidebars": true,
+    "markdown_alternate": true
+  },
+  "variables": {
+    "hero_title": { "type": "string", "required": true },
+    "posts": { "type": "array", "required": false },
+    "dossiers": { "type": "array", "required": false },
+    "hero_image": { "type": "string", "required": false },
+    "deck": { "type": "html", "required": false },
+    "trumpet": { "type": "string", "required": false },
+    "date": { "type": "string", "required": false },
+    "author": { "type": "string", "required": false },
+    "dateline": { "type": "string", "required": false },
+    "page_title": { "type": "string", "required": false },
+    "tagline": { "type": "string", "required": false },
+    "page_content": { "type": "html", "required": false },
+    "og_title": { "type": "string", "required": false },
+    "og_description": { "type": "string", "required": false },
+    "og_image": { "type": "string", "required": false },
+    "meta_description": { "type": "string", "required": false }
+  },
+  "style": {
+    "groups": [
+      {
+        "id": "colors",
+        "label": "Color Palette",
+        "fields": [
+          {
+            "id": "bg",
+            "label": "Background",
+            "type": "color",
+            "var": "--color-bg",
+            "default": "#13140e"
+          },
+          {
+            "id": "surface",
+            "label": "Surface",
+            "type": "color",
+            "var": "--color-surface",
+            "default": "#1f201a"
+          },
+          {
+            "id": "text",
+            "label": "Body Text",
+            "type": "color",
+            "var": "--color-text",
+            "default": "#e4e3d9"
+          },
+          {
+            "id": "muted",
+            "label": "Muted Text",
+            "type": "color",
+            "var": "--color-muted",
+            "default": "#c5c9ac"
+          },
+          {
+            "id": "accent",
+            "label": "Accent / Links",
+            "type": "color",
+            "var": "--color-accent",
+            "default": "#caf300"
+          },
+          {
+            "id": "accent-cyan",
+            "label": "Secondary Signal",
+            "type": "color",
+            "var": "--color-accent-cyan",
+            "default": "#b0d500"
+          },
+          {
+            "id": "accent-yellow",
+            "label": "Highlight",
+            "type": "color",
+            "var": "--color-accent-yellow",
+            "default": "#d4ff00"
+          },
+          {
+            "id": "border",
+            "label": "Borders",
+            "type": "color",
+            "var": "--color-border",
+            "default": "#444932"
+          }
+        ]
+      },
+      {
+        "id": "typography",
+        "label": "Typography",
+        "fields": [
+          {
+            "id": "font-display",
+            "label": "Display Font",
+            "type": "select",
+            "var": "--font-display",
+            "default": "'Rajdhani', sans-serif",
+            "options": [
+              { "value": "", "label": "Theme default" },
+              { "value": "'Rajdhani', sans-serif", "label": "Rajdhani" },
+              { "value": "system-ui, sans-serif", "label": "System Sans" }
+            ]
+          },
+          {
+            "id": "font-body",
+            "label": "Body Font",
+            "type": "select",
+            "var": "--font-body",
+            "default": "'Rajdhani', sans-serif",
+            "options": [
+              { "value": "", "label": "Theme default" },
+              { "value": "'Rajdhani', sans-serif", "label": "Rajdhani" },
+              { "value": "system-ui, sans-serif", "label": "System Sans" }
+            ]
+          },
+          {
+            "id": "font-mono",
+            "label": "Mono Font",
+            "type": "select",
+            "var": "--font-mono",
+            "default": "'IBM Plex Mono', ui-monospace, monospace",
+            "options": [
+              { "value": "", "label": "Theme default" },
+              { "value": "'IBM Plex Mono', ui-monospace, monospace", "label": "IBM Plex Mono" },
+              { "value": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", "label": "System Mono" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "social_preview": {
+    "og_accent_color": "#caf300",
+    "og_vignette_color": "#444932",
+    "og_text_color": "#FFFFFF",
+    "og_bar_color": "#13140e",
+    "og_font": "Rajdhani-Bold",
+    "og_fonts": {
+      "Rajdhani-Bold": "assets/fonts/rajdhani-700.ttf"
+    },
+    "og_headline_style": "plain",
+    "og_text_case": "upper",
+    "og_grade_preset": "night",
+    "og_accent_bar": true,
+    "og_watermark": null,
+    "og_default_hero": "assets/images/defaulthero.jpg",
+    "og_default_image": null,
+    "og_fallback_title": "Untitled",
+    "og_title_fallback": null,
+    "og_description_fallback": null,
+    "twitter_card": "summary_large_image"
+  }
+}

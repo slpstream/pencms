@@ -1,0 +1,27 @@
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+<main id="main-content" class="main-container page-container">
+    <article class="page-article">
+        <header class="post-detail-header">
+            <h1 class="post-detail-title page-title">{{ hero_title }}</h1>
+            {% if deck is defined and deck is not empty %}
+                <div class="post-detail-deck">{{ deck | raw }}</div>
+            {% endif %}
+        </header>
+
+        {% if (hero_image|default('')) is not empty and hero_image|default('') != 'images/defaulthero.jpg' %}
+            <div class="post-detail-hero-frame page-hero">
+                <img src="{{ contentAsset(hero_image) }}" alt="{{ hero_title }}" class="post-detail-hero-image">
+            </div>
+        {% endif %}
+
+        <div class="article-content traven-preview">
+            {{ page_content | raw }}
+        </div>
+
+        {{ theme.partial('faqs') | raw }}
+    </article>
+</main>
+
+{{ theme.partial('footer') | raw }}

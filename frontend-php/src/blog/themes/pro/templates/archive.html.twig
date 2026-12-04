@@ -1,0 +1,58 @@
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+<section class="pro-archive-banner">
+    <div class="pro-archive-banner-inner">
+        <span class="pro-archive-kicker">Category Index</span>
+        <h1 class="hero-title-text">{{ hero_title | title }}</h1>
+        <p class="hero-tagline-text">Dispatches filed under {{ hero_title | title }}.</p>
+    </div>
+</section>
+
+<main id="main-content" class="main-container">
+    <div class="layout-grid">
+        <div class="feed-posts">
+            {% for dossier in dossiers %}
+                {% set url = contentUrl(dossier) %}
+                {% set has_hero = (dossier.hero_image|default('')) is not empty and dossier.hero_image|default('') != 'images/defaulthero.jpg' %}
+                <article class="post-card {% if dossier.category|default('') is not empty %}theme-{{ dossier.category }}{% endif %}">
+                    {% if has_hero %}
+                        <a href="{{ url }}" class="pro-card-media-link" tabindex="-1" aria-hidden="true" style="margin-bottom: 16px;">
+                            <img src="{{ contentAsset(dossier.hero_image) }}" alt="" class="pro-card-img" loading="lazy">
+                        </a>
+                    {% endif %}
+                    <div class="post-card-meta">
+                        {% if dossier.pinned|default(false) %}
+                            <span class="pro-pinned-badge">Pinned</span>
+                        {% endif %}
+                        <span class="post-card-category">{{ dossier.category | default(dossier.section | default('Post')) | upper }}</span>
+                        {% if dossier.date|default('') is not empty %}
+                            <time datetime="{{ dossier.date }}">{{ dossier.date | date("F d, Y") }}</time>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="post-card-title">
+                        <a href="{{ url }}">{{ dossier.hero_title | default(dossier.title) }}</a>
+                    </h2>
+
+                    {% if dossier.deck|default('') is not empty %}
+                        <p class="post-card-deck">{{ dossier.deck | striptags }}</p>
+                    {% endif %}
+
+                    <a href="{{ url }}" class="post-card-link">{{ strings.readMore | default('Read Dispatch') }} &rarr;</a>
+                </article>
+            {% else %}
+                <div class="post-card">
+                    <p class="empty-feed">No matching posts found.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <aside class="sidebar-column">
+            {{ theme.partial('sidebar-secondary') | raw }}
+            {{ theme.partial('social-links') | raw }}
+        </aside>
+    </div>
+</main>
+
+{{ theme.partial('footer') | raw }}

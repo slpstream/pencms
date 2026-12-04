@@ -1,0 +1,23 @@
+{% if posts is not empty and posts|length > 1 %}
+<nav class="mgrade-crt-chit" aria-label="On this page">
+    <p class="mgrade-crt-fixed">On this page</p>
+    <ul class="mgrade-crt-lines">
+        {% for post in posts %}
+            {% if post.id != 'index' %}
+                {% set label = post.title | default('') %}
+                {% if label is empty %}
+                    {% if post.id == 'intro' or post.id == 'main' %}
+                        {% set label = 'Introduction' %}
+                    {% else %}
+                        {% set label = post.id | replace({'-': ' ', '_': ' '}) | title %}
+                    {% endif %}
+                {% endif %}
+                <li class="mgrade-crt-line">
+                    <a href="#{{ post.id }}">{{ '%02d'|format(loop.index) }} · {{ label }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <p class="mgrade-crt-prompt"><span class="mgrade-crt-cursor" aria-hidden="true"></span></p>
+</nav>
+{% endif %}

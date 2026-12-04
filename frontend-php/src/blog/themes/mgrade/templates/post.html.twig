@@ -1,0 +1,72 @@
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+{% set has_hero = hero_image is not empty and hero_image != 'images/defaulthero.jpg' %}
+{% set byline = author is iterable ? (author.name | default('')) : author %}
+
+<main id="main" class="mgrade-chamber-page page-post">
+    <div class="mgrade-beam" aria-hidden="true"></div>
+
+    <header class="mgrade-post-head">
+        <div class="mgrade-kicker-row">
+            {% if trumpet is not empty %}
+                <p class="post-detail-trumpet mgrade-trumpet">{{ trumpet }}</p>
+            {% elseif category is not empty %}
+                <p class="post-detail-trumpet mgrade-trumpet">{{ category }}</p>
+            {% endif %}
+        </div>
+
+        <h1 class="post-detail-title mgrade-tube-title">{{ hero_title | default(title | default('Untitled')) }}</h1>
+
+        <aside class="mgrade-thermal" aria-label="Meta">
+            <p class="mgrade-thermal-kicker">TAKE</p>
+            {% if byline is not empty %}<p><span>BY</span><span>{{ byline }}</span></p>{% endif %}
+            {% if dateline is not empty %}
+                <p><span>DATE</span><span>{{ dateline }}</span></p>
+            {% elseif date is not empty %}
+                <p><span>DATE</span><span>{{ date | date("Y.m.d") }}</span></p>
+            {% endif %}
+            {% if category is not empty %}<p><span>SECTION</span><span>{{ category }}</span></p>{% endif %}
+        </aside>
+
+        {% if deck is not empty %}
+            <div class="post-detail-deck mgrade-deck">{{ deck | raw }}</div>
+        {% endif %}
+
+        {% if has_hero %}
+            <figure class="mgrade-shopwindow">
+                <img src="{{ contentAsset(hero_image) }}" alt="{{ hero_title }}">
+            </figure>
+        {% endif %}
+    </header>
+
+    <div class="mgrade-chamber">
+        {{ theme.partial('sidebar-secondary') | raw }}
+
+        <div class="mgrade-prose">
+            {{ theme.partial('sidebar-toc') | raw }}
+
+            {% for post in posts %}
+                <article class="mgrade-fragment" id="{{ post.id }}">
+                    {% if post.title is not empty and posts|length > 1 %}
+                        <h2 class="mgrade-fragment-title">{{ post.title }}</h2>
+                    {% endif %}
+                    <div class="article-content traven-preview">
+                        {{ post.content_html | raw }}
+                    </div>
+                </article>
+            {% endfor %}
+
+            {{ theme.partial('faqs') | raw }}
+
+            <section class="mgrade-discussion">
+                {{ theme.partial('comment-thread') | raw }}
+                {{ theme.partial('feedback-form', { kind: 'comment', parent_slug: slug is defined ? slug : '' }) | raw }}
+            </section>
+        </div>
+    </div>
+
+    {{ theme.partial('sidebar-related') | raw }}
+</main>
+
+{{ theme.partial('footer') | raw }}

@@ -1,0 +1,289 @@
+{
+  "type": "native",
+  "name": "Pro",
+  "version": "1.0.0",
+  "author": "MasterGrade",
+  "license": "MIT",
+  "description": "Dark-only cinema HUD theme for MasterGrade Pro — Rajdhani display typography, Inter prose, JetBrains Mono telemetry, and electric lime accents on olive-obsidian.",
+  "editor_skin": "pro",
+  "editor_skin_base": [],
+  "color_mode": "dark",
+  "supports": {
+    "toc": true,
+    "hero_image": true,
+    "composite": true,
+    "seo_meta": true,
+    "custom_fonts": true,
+    "sidebars": true,
+    "markdown_alternate": true
+  },
+  "variables": {
+    "hero_title": {
+      "type": "string",
+      "required": true
+    },
+    "posts": {
+      "type": "array",
+      "required": false
+    },
+    "dossiers": {
+      "type": "array",
+      "required": false
+    },
+    "hero_image": {
+      "type": "string",
+      "required": false
+    },
+    "deck": {
+      "type": "html",
+      "required": false
+    },
+    "trumpet": {
+      "type": "string",
+      "required": false
+    },
+    "date": {
+      "type": "string",
+      "required": false
+    },
+    "author": {
+      "type": "string",
+      "required": false
+    },
+    "dateline": {
+      "type": "string",
+      "required": false
+    },
+    "page_title": {
+      "type": "string",
+      "required": false
+    },
+    "tagline": {
+      "type": "string",
+      "required": false
+    },
+    "page_content": {
+      "type": "html",
+      "required": false
+    },
+    "og_title": {
+      "type": "string",
+      "required": false
+    },
+    "og_description": {
+      "type": "string",
+      "required": false
+    },
+    "og_image": {
+      "type": "string",
+      "required": false
+    },
+    "meta_description": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "style": {
+    "groups": [
+      {
+        "id": "colors",
+        "label": "Color Palette",
+        "fields": [
+          {
+            "id": "bg",
+            "label": "Background",
+            "type": "color",
+            "var": "--traven-bg",
+            "default": "#13140e"
+          },
+          {
+            "id": "surface",
+            "label": "Surface / Cards",
+            "type": "color",
+            "var": "--traven-widget-bg",
+            "default": "#1f201a"
+          },
+          {
+            "id": "text",
+            "label": "Body Text",
+            "type": "color",
+            "var": "--traven-text",
+            "default": "#e4e3d9"
+          },
+          {
+            "id": "headings",
+            "label": "Headings",
+            "type": "color",
+            "var": "--traven-h-color",
+            "default": "#f3f2ea"
+          },
+          {
+            "id": "muted",
+            "label": "Muted Text",
+            "type": "color",
+            "var": "--traven-muted",
+            "default": "#c5c9ac"
+          },
+          {
+            "id": "accent",
+            "label": "Accent / Links",
+            "type": "color",
+            "var": "--traven-caret",
+            "default": "#caf300"
+          },
+          {
+            "id": "accent-cool",
+            "label": "Cool Secondary Accent",
+            "type": "color",
+            "var": "--pro-accent-cool",
+            "default": "#b1cad7"
+          },
+          {
+            "id": "border",
+            "label": "Borders",
+            "type": "color",
+            "var": "--traven-border",
+            "default": "#444932"
+          },
+          {
+            "id": "border-light",
+            "label": "Subtle Borders",
+            "type": "color",
+            "var": "--traven-border-light",
+            "default": "#2e3123"
+          },
+          {
+            "id": "code-bg",
+            "label": "Code Background",
+            "type": "color",
+            "var": "--traven-code-bg",
+            "default": "#1b1c16"
+          }
+        ]
+      },
+      {
+        "id": "typography",
+        "label": "Typography",
+        "fields": [
+          {
+            "id": "font-display",
+            "label": "Display Font",
+            "type": "select",
+            "var": "--traven-font-display",
+            "default": "'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+            "options": [
+              {
+                "value": "",
+                "label": "Theme default"
+              },
+              {
+                "value": "'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                "label": "Rajdhani"
+              },
+              {
+                "value": "'Space Grotesk', system-ui, sans-serif",
+                "label": "Space Grotesk"
+              },
+              {
+                "value": "'Barlow Condensed', 'Arial Narrow', sans-serif",
+                "label": "Barlow Condensed"
+              },
+              {
+                "value": "'Inter', sans-serif",
+                "label": "Inter"
+              },
+              {
+                "value": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                "label": "System Sans"
+              }
+            ]
+          },
+          {
+            "id": "font-body",
+            "label": "Body Font",
+            "type": "select",
+            "var": "--traven-font-body",
+            "default": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+            "options": [
+              {
+                "value": "",
+                "label": "Theme default"
+              },
+              {
+                "value": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                "label": "Inter"
+              },
+              {
+                "value": "'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                "label": "Rajdhani"
+              },
+              {
+                "value": "'DM Sans', system-ui, sans-serif",
+                "label": "DM Sans"
+              },
+              {
+                "value": "'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "label": "Atkinson Hyperlegible Next"
+              },
+              {
+                "value": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                "label": "System Sans"
+              }
+            ]
+          },
+          {
+            "id": "font-mono",
+            "label": "Mono Font",
+            "type": "select",
+            "var": "--traven-font-mono",
+            "default": "'JetBrains Mono', ui-monospace, monospace",
+            "options": [
+              {
+                "value": "",
+                "label": "Theme default"
+              },
+              {
+                "value": "'JetBrains Mono', ui-monospace, monospace",
+                "label": "JetBrains Mono"
+              },
+              {
+                "value": "'Fira Code', monospace",
+                "label": "Fira Code"
+              },
+              {
+                "value": "'Courier Prime', 'Courier New', Courier, ui-monospace, monospace",
+                "label": "Courier Prime"
+              },
+              {
+                "value": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+                "label": "System Mono"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "social_preview": {
+    "og_accent_color": "#caf300",
+    "og_vignette_color": "#13140e",
+    "og_text_color": "#f3f2ea",
+    "og_bar_color": "#0e0f09",
+    "og_font": "Rajdhani-Bold",
+    "og_fonts": {
+      "Rajdhani-Bold": "assets/fonts/rajdhani-700.ttf",
+      "Rajdhani-SemiBold": "assets/fonts/rajdhani-600.ttf"
+    },
+    "og_headline_style": "left",
+    "og_text_case": "upper",
+    "og_grade_preset": "night",
+    "og_accent_bar": true,
+    "og_watermark": null,
+    "og_default_hero": "assets/images/defaulthero.jpg",
+    "og_default_image": null,
+    "og_fallback_title": "MASTERGRADE PRO",
+    "og_title_fallback": null,
+    "og_description_fallback": null,
+    "twitter_card": "summary_large_image"
+  }
+}

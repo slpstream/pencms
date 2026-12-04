@@ -1,0 +1,33 @@
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+{% set has_hero = hero_image is not empty and hero_image != 'images/defaulthero.jpg' %}
+
+<main id="main" class="mgrade-chamber-page page-page">
+    <div class="mgrade-beam" aria-hidden="true"></div>
+
+    <header class="mgrade-post-head">
+        <h1 class="post-detail-title page-heading mgrade-tube-title">{{ hero_title | default(page_title | default('Untitled')) }}</h1>
+        {% if deck is not empty %}
+            <div class="post-detail-deck mgrade-deck">{{ deck | raw }}</div>
+        {% endif %}
+        {% if has_hero %}
+            <figure class="mgrade-shopwindow">
+                <img src="{{ contentAsset(hero_image) }}" alt="{{ hero_title }}">
+            </figure>
+        {% endif %}
+    </header>
+
+    <div class="mgrade-chamber">
+        {{ theme.partial('sidebar-secondary') | raw }}
+        <div class="mgrade-prose">
+            <div class="article-content traven-preview">
+                {{ page_content | raw }}
+            </div>
+
+            {{ theme.partial('faqs') | raw }}
+        </div>
+    </div>
+</main>
+
+{{ theme.partial('footer') | raw }}

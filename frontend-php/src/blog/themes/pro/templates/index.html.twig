@@ -1,0 +1,174 @@
+{% set body_class = 'page-front' %}
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+{% set lead = dossiers|first %}
+{% set secondary = dossiers|slice(1, 4) %}
+{% set inventory = dossiers|slice(5) %}
+
+{% set edition_title = '' %}
+{% if hero_title is not empty
+    and hero_title != sitename|default('')
+    and hero_title != tagline|default('') %}
+    {% set edition_title = hero_title %}
+{% endif %}
+
+{# ═══ MASTERGRADE CINEMA SPOTLIGHT STAGE ═══ #}
+<section class="pro-spotlight-stage">
+    <div class="pro-spotlight-container">
+        {% if lead is not empty %}
+            {% set lead_url = contentUrl(lead) %}
+            {% set lead_has_hero = (lead.hero_image|default('')) is not empty and lead.hero_image|default('') != 'images/defaulthero.jpg' %}
+
+            <article class="pro-spotlight-card{% if not lead_has_hero %} pro-spotlight-card--no-image{% endif %}">
+                <a href="{{ lead_url }}" class="pro-spotlight-link">
+                    {% if lead_has_hero %}
+                        <div class="pro-spotlight-media">
+                            <img src="{{ contentAsset(lead.hero_image) }}" alt="" class="pro-spotlight-img">
+                            <div class="pro-spotlight-scrim"></div>
+                        </div>
+                    {% endif %}
+
+                    <div class="pro-spotlight-content">
+                        <div class="pro-card-eyebrow">
+                            {% if lead.pinned|default(false) %}
+                                <span class="pro-pinned-badge">Pinned</span>
+                            {% endif %}
+                            <span class="post-card-category">{{ lead.category | default(lead.section | default('FEATURED')) | upper }}</span>
+                            {% if lead.trumpet|default('') is not empty %}
+                                <span class="pro-trumpet">{{ lead.trumpet | striptags }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h1 class="pro-spotlight-title">{{ lead.hero_title | default(lead.title) }}</h1>
+
+                        {% if lead.deck|default('') is not empty %}
+                            <div class="pro-spotlight-deck">{{ lead.deck | striptags }}</div>
+                        {% endif %}
+
+                        <div class="pro-spotlight-meta">
+                            {% if lead.author|default('') is not empty %}
+                                <span class="pro-byline">{{ strings.by | default('By') }} {{ lead.author|default('') }}</span>
+                                <span class="meta-separator">&bull;</span>
+                            {% endif %}
+                            {% if lead.date|default('') is not empty %}
+                                <time datetime="{{ lead.date }}">{{ lead.date | date("F j, Y") }}</time>
+                            {% endif %}
+                            <span class="pro-action-btn">
+                                {{ strings.readMore | default('Read Dispatch') }} <span aria-hidden="true">&rarr;</span>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+        {% else %}
+            <div class="pro-spotlight-card pro-spotlight-card--no-image">
+                <div class="pro-spotlight-content">
+                    <p class="empty-feed">No published dispatches yet.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{# ═══ MAIN DISPATCH FEED & SIDEBAR ═══ #}
+<main id="main-content" class="main-container pro-main-container">
+    {% if edition_title is not empty or tagline is not empty %}
+        <div class="pro-section-header">
+            <header class="pro-mastband">
+                {% if edition_title is not empty %}
+                    <span class="pro-mastband-badge">{{ edition_title }}</span>
+                {% endif %}
+                {% if tagline is not empty %}
+                    <span class="pro-mastband-title">{{ tagline }}</span>
+                {% endif %}
+            </header>
+            <div class="pro-divider-bar" role="presentation"></div>
+        </div>
+    {% endif %}
+
+    <div class="layout-grid">
+        <div class="pro-feed-column">
+            {# 2-Up Feature Stream #}
+            {% if secondary is not empty %}
+                <div class="pro-feature-stream">
+                    {% for dossier in secondary %}
+                        {% set url = contentUrl(dossier) %}
+                        {% set has_hero = (dossier.hero_image|default('')) is not empty and dossier.hero_image|default('') != 'images/defaulthero.jpg' %}
+
+                        <article class="pro-feature-card">
+                            {% if has_hero %}
+                                <a href="{{ url }}" class="pro-card-media-link" tabindex="-1" aria-hidden="true">
+                                    <img src="{{ contentAsset(dossier.hero_image) }}" alt="" class="pro-card-img" loading="lazy">
+                                </a>
+                            {% endif %}
+                            <div class="pro-card-body">
+                                <div class="pro-card-eyebrow">
+                                    {% if dossier.pinned|default(false) %}
+                                        <span class="pro-pinned-badge">Pinned</span>
+                                    {% endif %}
+                                    <span class="post-card-category">{{ dossier.category | default(dossier.section | default('Post')) | upper }}</span>
+                                    {% if dossier.trumpet|default('') is not empty %}
+                                        <span class="pro-trumpet">{{ dossier.trumpet | striptags }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <h2 class="pro-card-title">
+                                    <a href="{{ url }}">{{ dossier.hero_title | default(dossier.title) }}</a>
+                                </h2>
+
+                                {% if dossier.deck|default('') is not empty %}
+                                    <p class="pro-card-deck">{{ dossier.deck | striptags }}</p>
+                                {% endif %}
+
+                                <div class="pro-card-footer">
+                                    {% if dossier.date|default('') is not empty %}
+                                        <time datetime="{{ dossier.date }}">{{ dossier.date | date("M j, Y") }}</time>
+                                    {% endif %}
+                                    <a href="{{ url }}" class="pro-card-link">{{ strings.readMore | default('Read') }} <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {# Below-Fold Dispatch Ledger #}
+            {% if inventory is not empty %}
+                <div class="pro-ledger-section">
+                    <h3 class="pro-ledger-heading">Dispatch Archive Ledger</h3>
+                    <div class="pro-ledger-list">
+                        {% for dossier in inventory %}
+                            {% set url = contentUrl(dossier) %}
+                            <article class="pro-ledger-item">
+                                <span class="ledger-dot" aria-hidden="true"></span>
+                                {% if dossier.pinned|default(false) %}
+                                    <span class="pro-pinned-badge">Pinned</span>
+                                {% endif %}
+                                <span class="post-card-category">{{ dossier.category | default('Post') | upper }}</span>
+                                <div class="pro-ledger-main">
+                                    <h4 class="pro-ledger-title">
+                                        <a href="{{ url }}">{{ dossier.hero_title | default(dossier.title) }}</a>
+                                    </h4>
+                                    {% if dossier.deck|default('') is not empty %}
+                                        <p class="pro-ledger-deck">{{ dossier.deck | striptags }}</p>
+                                    {% endif %}
+                                </div>
+                                {% if dossier.date|default('') is not empty %}
+                                    <time datetime="{{ dossier.date }}" class="pro-ledger-date">{{ dossier.date | date("M j") }}</time>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <aside class="sidebar-column">
+            {{ theme.partial('sidebar-secondary') | raw }}
+            {{ theme.partial('social-links') | raw }}
+        </aside>
+    </div>
+</main>
+
+{{ theme.partial('footer') | raw }}

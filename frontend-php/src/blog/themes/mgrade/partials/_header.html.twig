@@ -1,0 +1,20 @@
+<header class="mgrade-topbar">
+    {% set home_url = base_path ~ (theme.isStatic() ? 'index.html' : 'index.php') %}
+    {% set logo = theme.getLogoUrl() %}
+    {% if logo is empty %}
+        {% set logo = theme.asset('images/wordmark.png') %}
+    {% endif %}
+    <div class="mgrade-hours-rail">
+        <a href="{{ home_url }}" class="mgrade-hours-brand">
+            {% if logo is not empty %}
+                <img src="{{ logo }}" alt="{{ sitename | default('MasterGrade') }}" class="mgrade-hours-logo">
+            {% else %}
+                <span class="mgrade-wordmark">{{ sitename | default('MasterGrade') }}</span>
+            {% endif %}
+        </a>
+        <div class="mgrade-nav-rail">
+            {{ theme.partial('navbar') | raw }}
+            <a class="mgrade-product-link" href="https://mastergrade.pro">mastergrade.pro</a>
+        </div>
+    </div>
+</header>

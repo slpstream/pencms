@@ -1,0 +1,82 @@
+{{ theme.partial('head', { is_index: true }) | raw }}
+{{ theme.partial('header', { is_index: true }) | raw }}
+
+{% set post_list = (dossiers is defined and dossiers is not empty) ? dossiers : ((posts is defined and posts is not empty) ? posts : []) %}
+{% set lead = post_list|first %}
+{% set rest = post_list|slice(1) %}
+
+<main id="main" class="mgrade-stage">
+
+    {% if lead %}
+        {% set lead_url = contentUrl(lead) %}
+        {% set lead_hero = lead.hero_image | default('') %}
+        {% set lead_has_img = lead_hero is not empty and lead_hero != 'images/defaulthero.jpg' %}
+        <article class="mgrade-still{% if not lead_has_img %} mgrade-still--plain{% endif %}">
+            {% if lead_has_img %}
+                <img class="mgrade-still-img" src="{{ contentAsset(lead_hero) }}" alt="">
+            {% endif %}
+            <div class="mgrade-still-scrim" aria-hidden="true"></div>
+            <div class="mgrade-still-copy">
+                <p class="mgrade-eyebrow">{{ lead.category | default(lead.section | default('Feature')) | upper }}</p>
+                <h1 class="mgrade-still-title"><a href="{{ lead_url }}">{{ lead.hero_title | default(lead.title | default('Untitled')) }}</a></h1>
+                {% if lead.deck is defined and lead.deck is not empty %}
+                    <p class="mgrade-still-deck">{{ lead.deck | striptags }}</p>
+                {% endif %}
+                <p class="mgrade-still-meta">
+                    {% if lead.dateline is defined and lead.dateline is not empty %}{{ lead.dateline }}
+                    {% elseif lead.date is defined and lead.date is not empty %}{{ lead.date | date('Y.m.d') }}
+                    {% endif %}
+                </p>
+            </div>
+        </article>
+    {% else %}
+        <section class="mgrade-still mgrade-still--plain">
+            <div class="mgrade-still-scrim" aria-hidden="true"></div>
+            <div class="mgrade-still-copy">
+                <p class="mgrade-eyebrow">MasterGrade</p>
+                <h1 class="mgrade-still-title">{{ sitename | default('MasterGrade') }}</h1>
+                {% if tagline is not empty %}
+                    <p class="mgrade-still-deck">{{ tagline }}</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if rest is not empty %}
+    <section class="mgrade-frames" aria-label="More stories">
+        {% for dossier in rest %}
+            {% set url = contentUrl(dossier) %}
+            {% set frame_hero = dossier.hero_image | default('') %}
+            {% set frame_has_img = frame_hero is not empty and frame_hero != 'images/defaulthero.jpg' %}
+            <article class="mgrade-frame">
+                <a href="{{ url }}" class="mgrade-frame-link">
+                    <div class="mgrade-frame-plate">
+                        <span class="mgrade-corner mgrade-corner--tl" aria-hidden="true"></span>
+                        <span class="mgrade-corner mgrade-corner--tr" aria-hidden="true"></span>
+                        <span class="mgrade-corner mgrade-corner--bl" aria-hidden="true"></span>
+                        <span class="mgrade-corner mgrade-corner--br" aria-hidden="true"></span>
+                        {% if frame_has_img %}
+                            <img src="{{ contentAsset(frame_hero) }}" alt="" loading="lazy" decoding="async">
+                        {% endif %}
+                    </div>
+                    <div>
+                        <p class="mgrade-eyebrow">{{ dossier.category | default(dossier.section | default('Story')) | upper }}</p>
+                        <h2 class="mgrade-frame-title">{{ dossier.hero_title | default(dossier.title | default('Untitled')) }}</h2>
+                        {% if dossier.deck is defined and dossier.deck is not empty %}
+                            <p class="mgrade-frame-deck">{{ dossier.deck | striptags }}</p>
+                        {% endif %}
+                        <p class="mgrade-frame-date">
+                            {% if dossier.dateline is defined and dossier.dateline is not empty %}{{ dossier.dateline }}
+                            {% elseif dossier.date is defined and dossier.date is not empty %}{{ dossier.date | date('Y.m.d') }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+            </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+</main>
+
+{{ theme.partial('footer') | raw }}
