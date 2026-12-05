@@ -185,3 +185,47 @@ def test_publish_test_ssh_failure(authed_client, isolated_content, monkeypatch):
     data = resp.json()
     assert data["success"] is False
     assert "Permission denied" in data["error"]
+
+
+def test_publish_test_sftp_only_silent_exit(authed_client, isolated_content, monkeypatch):
+    _configure_target(authed_client)
+    seen = {}
+
+    async def fake_exec(*, user, host, port, command, password=None, input_data=None):
+        seen["command"] = command
+        return 0, b"", b""
+
+    monkeypatch.setattr("services.publish_providers.sftp.ssh_exec", fake_exec)
+
+    resp = authed_client.post(
+        "/api/publish/test",
+        json={"site": "default", "password": "ok"},
+    )
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["success"] is False
+    err = data["error"].lower()
+    assert "ssh shell" in err
+    assert "sftp-only" in err
+    assert "command -v tar" in seen["command"]
+    assert seen["command"].endswith("echo PENCMS_OK")
+
+
+def test_publish_test_sftp_only_banner_error(authed_client, isolated_content, monkeypatch):
+    _configure_target(authed_client)
+
+    async def fake_exec(*, user, host, port, command, password=None, input_data=None):
+        return 1, b"", b"This service allows sftp connections only."
+
+    monkeypatch.setattr("services.publish_providers.sftp.ssh_exec", fake_exec)
+
+    resp = authed_client.post(
+        "/api/publish/test",
+        json={"site": "default", "password": "ok"},
+    )
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["success"] is False
+    assert "allows sftp connections only" in data["error"].lower()
+    assert "ssh shell" in data["error"].lower()
+    assert "sftp-only" in data["error"].lower()

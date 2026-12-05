@@ -1164,3 +1164,109 @@ def test_build_site_dist_widens_venv_only_path(monkeypatch, tmp_path):
     assert "/bin" in path
     assert captured["args"][0] == "bash"
     assert captured["args"][1] == str(build_sh)
+
+
+def test_tar_pipe_sigpipe_reports_ssh_exit_and_shell_hint(monkeypatch, tmp_path):
+    import subprocess
+
+    from services.publish_providers import sftp as sftp_mod
+
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("ok", encoding="utf-8")
+
+    def make_fake_popen(ssh_rc: int, ssh_err: bytes):
+        call_idx = {"n": 0}
+
+        class FakeProc:
+            def __init__(self, _args, **_kwargs):
+                idx = call_idx["n"]
+                call_idx["n"] += 1
+                self.is_tar = idx == 0
+                self.stdout = type("S", (), {"close": lambda self: None})()
+                self.stderr = type("S", (), {"read": lambda self: b""})()
+                self.returncode = -13 if self.is_tar else ssh_rc
+
+            def communicate(self, timeout=None):
+                return b"", (b"" if self.is_tar else ssh_err)
+
+            def wait(self, timeout=None):
+                return self.returncode
+
+            def kill(self):
+                pass
+
+        return FakeProc
+
+    monkeypatch.setattr(subprocess, "Popen", make_fake_popen(0, b""))
+    rc, _out, err = sftp_mod._tar_pipe_to_ssh_sync(
+        env={"PATH": "/usr/bin:/bin"},
+        ssh_opts=["-p", "22"],
+        host="example.com",
+        username="deploy",
+        remote_path="/var/www",
+        dist_dir=dist,
+    )
+    assert rc == -13
+    assert "SIGPIPE" in err
+    assert "ssh exited 0" in err
+    assert "SSH shell" in err
+
+    monkeypatch.setattr(
+        subprocess,
+        "Popen",
+        make_fake_popen(1, b"This service allows sftp connections only.\n"),
+    )
+    rc2, _out2, err2 = sftp_mod._tar_pipe_to_ssh_sync(
+        env={"PATH": "/usr/bin:/bin"},
+        ssh_opts=["-p", "22"],
+        host="example.com",
+        username="deploy",
+        remote_path="/var/www",
+        dist_dir=dist,
+    )
+    assert rc2 == 1
+    assert "This service allows sftp connections only." in err2
+    assert "tar exited -13 (SIGPIPE), ssh exited 1" in err2
+
+
+def test_ssh_mkdir_requires_shell_execution(monkeypatch):
+    import asyncio
+
+    from services.publish_providers import PublishDeployError
+    from services.publish_providers import sftp as sftp_mod
+
+    logs: list[str] = []
+
+    async def fake_run_empty(*_a, **_k):
+        return 0, "", ""
+
+    monkeypatch.setattr(sftp_mod, "_run_cmd", fake_run_empty)
+    with pytest.raises(PublishDeployError, match="SSH shell access"):
+        asyncio.run(
+            sftp_mod._ssh_mkdir(
+                env={},
+                ssh_opts=["-p", "22"],
+                host="example.com",
+                username="deploy",
+                remote_dir="/var/www",
+                log_line=logs.append,
+            )
+        )
+
+    async def fake_run_ok(*_a, **_k):
+        return 0, "PENCMS_MKDIR_OK", ""
+
+    monkeypatch.setattr(sftp_mod, "_run_cmd", fake_run_ok)
+    logs.clear()
+    asyncio.run(
+        sftp_mod._ssh_mkdir(
+            env={},
+            ssh_opts=["-p", "22"],
+            host="example.com",
+            username="deploy",
+            remote_dir="/var/www",
+            log_line=logs.append,
+        )
+    )
+    assert all("PENCMS_MKDIR_OK" not in line for line in logs)

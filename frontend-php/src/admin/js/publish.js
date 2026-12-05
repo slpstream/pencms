@@ -39,6 +39,7 @@ document.addEventListener("alpine:init", () => {
     // Vault secret draft (never sent in PUT body)
     password: "",
     hasPassword: false,
+    showPassword: false,
 
     // Install SSH key (shared with Storage; no second keystore)
     sshKeyExists: false,
@@ -349,6 +350,7 @@ document.addEventListener("alpine:init", () => {
           this.auth_method = "password";
         }
         this.password = "";
+        this.showPassword = false;
         this._syncPasswordFromVault();
         this.testStatus = null;
         this.testMessage = "";
@@ -378,9 +380,6 @@ document.addEventListener("alpine:init", () => {
       }
       const existing = window.VAULT.getSecret(this.vaultKey());
       this.hasPassword = !!existing;
-      if (existing && !this.password) {
-        this.password = existing;
-      }
     },
 
     setAuthMethod(method) {
@@ -508,6 +507,7 @@ document.addEventListener("alpine:init", () => {
       this.last_status = null;
       this.password = "";
       this.hasPassword = false;
+      this.showPassword = false;
       this.grantEnrolled = false;
       this.grantHasCiphertext = false;
       this.grantMessage = "";
@@ -720,6 +720,14 @@ document.addEventListener("alpine:init", () => {
         return "Unlock the vault, confirm the SFTP password in Settings, then Test Connection.";
       }
       if (
+        msg.includes("sftp-only") ||
+        msg.includes("ssh shell") ||
+        msg.includes("sigpipe") ||
+        msg.includes("tar exited -13")
+      ) {
+        return "Enable SSH shell access for this user on your host (SFTP-only accounts cannot run deploy commands), then Test Connection.";
+      }
+      if (
         msg.includes("timed out") ||
         msg.includes("timeout") ||
         msg.includes("connection refused") ||
@@ -781,6 +789,7 @@ document.addEventListener("alpine:init", () => {
       this.testStatus = null;
       this.testMessage = "";
       this.password = "";
+      this.showPassword = false;
       let shouldPoll = false;
       try {
         const data = await window.api.getPublishTarget(this.siteId);
@@ -889,6 +898,7 @@ document.addEventListener("alpine:init", () => {
         if (this.password) {
           this.password = "";
         }
+        this.showPassword = false;
         this.webhook_secret = "";
         this._clearWebhookSecret = false;
         this.saveStatus = "success";

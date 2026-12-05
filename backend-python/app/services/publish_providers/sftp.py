@@ -21,6 +21,19 @@ from services.storage_provider import vault_secrets
 
 # Cap paths per ``ssh … rm -f`` invocation to keep argv bounded.
 _RM_CHUNK_SIZE = 40
+_MKDIR_MARKER = "PENCMS_MKDIR_OK"
+
+
+def _looks_like_sftp_only(text: str) -> bool:
+    """Return True when remote SSH output suggests an SFTP-only or disabled shell."""
+    lower = (text or "").lower()
+    if "sftp" in lower and (
+        "only" in lower or "not allowed" in lower or "disabled" in lower
+    ):
+        return True
+    return any(
+        token in lower for token in ("shell access", "nologin", "rssh")
+    )
 
 
 async def _run_cmd(
@@ -108,7 +121,10 @@ async def _ssh_mkdir(
     mkdir_args = (
         ["/usr/bin/ssh"]
         + ssh_opts
-        + [f"{username}@{host}", f"mkdir -p {shlex.quote(remote_dir)}"]
+        + [
+            f"{username}@{host}",
+            f"mkdir -p {shlex.quote(remote_dir)} && printf {_MKDIR_MARKER}",
+        ]
     )
     rc, stdout, stderr = await _run_cmd(
         mkdir_args,
@@ -116,15 +132,29 @@ async def _ssh_mkdir(
         timeout=60.0,
         start_new_session=True,
     )
-    if stdout.strip():
-        log_line(stdout.strip())
+    has_marker = _MKDIR_MARKER in stdout
+    clean_stdout = stdout.replace(_MKDIR_MARKER, "").strip()
+    if clean_stdout:
+        log_line(clean_stdout)
     if stderr.strip():
         log_line(stderr.strip())
     if rc != 0:
-        raise PublishDeployError(
-            f"Remote mkdir failed (exit {rc}): "
-            f"{stderr.strip() or stdout.strip() or 'no output'}"
+        detail = stderr.strip() or clean_stdout or "no output"
+        if _looks_like_sftp_only(f"{stderr} {stdout}"):
+            detail += (
+                " — SSH shell access is required "
+                "(SFTP-only accounts are not supported)."
+            )
+        raise PublishDeployError(f"Remote mkdir failed (exit {rc}): {detail}")
+    if not has_marker:
+        extra = stderr.strip() or clean_stdout
+        msg = (
+            "Remote account did not execute mkdir "
+            "(SSH shell access is required; SFTP-only accounts are not supported)."
         )
+        if extra:
+            msg += f" ({extra})"
+        raise PublishDeployError(msg)
 
 
 async def _remote_delete_paths(
@@ -234,15 +264,30 @@ def _tar_pipe_to_ssh_sync(
 
     tar_err_b = tar_proc.stderr.read() if tar_proc.stderr else b""
     tar_rc = tar_proc.wait(timeout=30)
+    ssh_rc = ssh_proc.returncode or 0
 
     stdout = (ssh_out_b or b"").decode(errors="replace")
     stderr = (
         (tar_err_b or b"").decode(errors="replace")
         + (ssh_err_b or b"").decode(errors="replace")
     )
+    if tar_rc == 0 and ssh_rc == 0:
+        return 0, stdout, stderr
+
+    combined_err = stderr.strip()
+    if tar_rc == -13:
+        sigpipe_msg = (
+            f"tar exited {tar_rc} (SIGPIPE), ssh exited {ssh_rc} — "
+            "remote SSH session closed early; ensure the remote user has "
+            "SSH shell access enabled (not SFTP-only) and tar is available."
+        )
+        err_msg = f"{combined_err}\n{sigpipe_msg}" if combined_err else sigpipe_msg
+        return (ssh_rc if ssh_rc != 0 else tar_rc), stdout, err_msg
     if tar_rc != 0:
-        return tar_rc, stdout, stderr or f"tar exited {tar_rc}"
-    return ssh_proc.returncode or 0, stdout, stderr
+        rc_note = f"tar exited {tar_rc}, ssh exited {ssh_rc}"
+        err_msg = f"{combined_err}\n({rc_note})" if combined_err else rc_note
+        return (ssh_rc if ssh_rc != 0 else tar_rc), stdout, err_msg
+    return ssh_rc, stdout, combined_err or f"ssh exited {ssh_rc}"
 
 
 async def _tar_pipe_to_ssh(
@@ -518,6 +563,10 @@ class SftpPublishProvider(PublishProvider):
                     "type": "text",
                     "required": True,
                     "placeholder": "deploy",
+                    "help": (
+                        "Requires SSH shell access (not SFTP-only) "
+                        "for remote deploy commands."
+                    ),
                 },
                 {
                     "name": "remote_path",
@@ -537,8 +586,8 @@ class SftpPublishProvider(PublishProvider):
                 "to this host."
             ),
             "auth_hint": (
-                "Unlock the vault, confirm the SFTP password in Settings, "
-                "then Test Connection."
+                "Unlock the vault, confirm the SFTP password and SSH shell "
+                "access in Settings, then Test Connection."
             ),
         }
 
@@ -583,10 +632,12 @@ class SftpPublishProvider(PublishProvider):
         base = parsed["path"]
         probe = f"{base}/.pencms-probe"
         cmd = (
-            f"echo PENCMS_OK && "
             f"mkdir -p {shlex.quote(base)} && "
             f"touch {shlex.quote(probe)} && "
-            f"rm -f {shlex.quote(probe)}"
+            f"rm -f {shlex.quote(probe)} && "
+            f"(command -v tar >/dev/null 2>&1 || "
+            f"{{ echo 'Remote tar command not found' >&2; exit 127; }}) && "
+            f"echo PENCMS_OK"
         )
 
         start = time.monotonic()
@@ -618,15 +669,26 @@ class SftpPublishProvider(PublishProvider):
         elapsed_ms = round((time.monotonic() - start) * 1000)
 
         if rc != 0:
-            error_msg = stderr.decode(errors="replace").strip()
-            if not error_msg:
-                error_msg = f"SSH exited with code {rc} (no error message)"
+            err_msg = stderr.decode(errors="replace").strip()
+            out_msg = stdout.decode(errors="replace").strip()
+            error_msg = err_msg or out_msg or f"SSH exited with code {rc} (no error message)"
+            if _looks_like_sftp_only(f"{err_msg} {out_msg}"):
+                error_msg += (
+                    " — PenCMS requires SSH shell access enabled for this user "
+                    "(not SFTP-only)."
+                )
             return {"success": False, "error": error_msg, "latency_ms": elapsed_ms}
 
         output = stdout.decode(errors="replace").strip()
         err_output = stderr.decode(errors="replace").strip()
         if "PENCMS_OK" not in output:
-            detail = f"Unexpected output: {output}"
+            detail = (
+                "Remote account did not run shell commands "
+                "(SSH shell access is required for SFTP publish; "
+                "SFTP-only accounts are not supported)."
+            )
+            if output:
+                detail += f" Output: {output}"
             if err_output:
                 detail += f" | stderr: {err_output}"
             return {"success": False, "error": detail, "latency_ms": elapsed_ms}
