@@ -160,3 +160,81 @@ def test_get_site_branding_lists_logo_and_favicon(client, temp_data_root):
     assert body["site_id"] == sid
     assert body["logo"] == f"/api/assets/raw/sites/{sid}/assets/images/logo.svg"
     assert body["favicon"] == f"/api/assets/raw/sites/{sid}/assets/images/favicon.ico"
+
+
+def test_upload_logo_transparent_rgba_png_preserves_png_and_alpha(authed_client, temp_data_root):
+    """RGBA PNG logos (and RGB PNG / RGBA WebP logos) must preserve format and alpha."""
+    # 1. Transparent RGBA PNG
+    rgba_buf = io.BytesIO()
+    Image.new("RGBA", (24, 24), (202, 243, 0, 128)).save(rgba_buf, format="PNG")
+    res = authed_client.post(
+        "/api/storage/logo",
+        files={"file": ("wordmark.png", rgba_buf.getvalue(), "image/png")},
+    )
+    assert res.status_code == 200
+    target = temp_data_root / "content" / "sites" / "default" / "assets" / "images" / "logo.png"
+    assert target.exists()
+    with Image.open(target) as saved:
+        assert saved.format == "PNG"
+        assert saved.mode == "RGBA"
+        assert saved.getpixel((0, 0))[3] == 128
+
+    # 2. RGB PNG must stay PNG (not silently saved as JPEG)
+    rgb_bytes = _make_image_bytes("PNG")
+    res_rgb = authed_client.post(
+        "/api/storage/logo",
+        files={"file": ("wordmark-rgb.png", rgb_bytes, "image/png")},
+    )
+    assert res_rgb.status_code == 200
+    with Image.open(target) as saved_rgb:
+        assert saved_rgb.format == "PNG"
+
+    # 3. RGBA WebP must stay WEBP with alpha intact
+    webp_buf = io.BytesIO()
+    Image.new("RGBA", (24, 24), (202, 243, 0, 128)).save(webp_buf, format="WEBP")
+    res_webp = authed_client.post(
+        "/api/storage/logo",
+        files={"file": ("wordmark.webp", webp_buf.getvalue(), "image/webp")},
+    )
+    assert res_webp.status_code == 200
+    target_webp = temp_data_root / "content" / "sites" / "default" / "assets" / "images" / "logo.webp"
+    assert target_webp.exists()
+    with Image.open(target_webp) as saved_webp:
+        assert saved_webp.format == "WEBP"
+        assert saved_webp.mode == "RGBA"
+        assert saved_webp.getpixel((0, 0))[3] == 128
+
+
+def test_upload_entity_asset_rgba_png_without_webp_conversion(
+    authed_client, temp_data_root, monkeypatch
+):
+    """Entity asset uploads with IMAGE_CONVERT_TO_WEBP=False preserve RGBA PNG format."""
+    from routers import assets as assets_router
+
+    monkeypatch.setattr(assets_router, "IMAGE_CONVERT_TO_WEBP", False)
+
+    rgba_buf = io.BytesIO()
+    Image.new("RGBA", (24, 24), (202, 243, 0, 128)).save(rgba_buf, format="PNG")
+    res = authed_client.post(
+        "/api/assets/posts/rgba-test-post",
+        files={"file": ("frame.png", rgba_buf.getvalue(), "image/png")},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["filename"] == "frame.png"
+    target = (
+        temp_data_root
+        / "content"
+        / "sites"
+        / "default"
+        / "assets"
+        / "images"
+        / "content"
+        / "rgba-test-post"
+        / "frame.png"
+    )
+    assert target.exists()
+    with Image.open(target) as saved:
+        assert saved.format == "PNG"
+        assert saved.mode == "RGBA"
+        assert saved.getpixel((0, 0))[3] == 128

@@ -31,18 +31,31 @@ from services.storage_registry import (
 router = APIRouter(prefix="/storage", tags=["storage"])
 
 
+_RASTER_EXT_FORMATS = {
+    ".png": "PNG",
+    ".jpg": "JPEG",
+    ".jpeg": "JPEG",
+    ".webp": "WEBP",
+    ".gif": "GIF",
+}
+
+
 def _optimize_raster_image(contents: bytes, ext: str) -> bytes:
     """Resize and compress a raster image (same pipeline as content uploads).
 
     Applies EXIF transpose, downsizes to IMAGE_MAX_DIMENSION on the longest
     side, and re-saves with IMAGE_QUALITY compression.  Non-raster formats
-    (.svg, .ico) are returned unchanged.
+    (.svg, .ico) and animated images are returned unchanged.
     """
-    raster_exts = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
-    if ext not in raster_exts:
+    ext_format = _RASTER_EXT_FORMATS.get(ext)
+    if not ext_format:
         return contents
 
     img = Image.open(io.BytesIO(contents))
+    orig_format = img.format
+    if getattr(img, "is_animated", False):
+        return contents
+
     img = ImageOps.exif_transpose(img)
     w, h = img.size
     if w > app_config.IMAGE_MAX_DIMENSION or h > app_config.IMAGE_MAX_DIMENSION:
@@ -50,7 +63,9 @@ def _optimize_raster_image(contents: bytes, ext: str) -> bytes:
             (app_config.IMAGE_MAX_DIMENSION, app_config.IMAGE_MAX_DIMENSION),
             Image.Resampling.LANCZOS,
         )
-    save_format = img.format or "JPEG"
+    save_format = orig_format or ext_format
+    if save_format == "JPEG" and img.mode not in ("RGB", "L"):
+        img = img.convert("RGB")
     buf = io.BytesIO()
     save_kwargs: dict = {"optimize": True}
     if save_format in ("JPEG", "WEBP"):
@@ -95,6 +110,14 @@ async def _upload_site_branding_file(
 
     images_dir = join_site_assets_path(site_id, "images")
     try:
+        contents = await file.read()
+        if len(contents) > MAX_UPLOAD_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File too large ({len(contents)} bytes). Maximum allowed is 10MB.",
+            )
+        contents = _optimize_raster_image(contents, ext)
+
         await content_storage.mkdir(images_dir)
 
         formats = ["png", "svg", "webp", "jpg", "jpeg", "gif", "ico"]
@@ -107,13 +130,6 @@ async def _upload_site_branding_file(
                     logger.warning("Failed to remove old %s file %s: %s", basename, old_path, e)
 
         target_path = f"{images_dir}/{basename}{ext_val}"
-        contents = await file.read()
-        if len(contents) > MAX_UPLOAD_SIZE:
-            raise HTTPException(
-                status_code=413,
-                detail=f"File too large ({len(contents)} bytes). Maximum allowed is 10MB.",
-            )
-        contents = _optimize_raster_image(contents, ext)
         await content_storage.write_bytes(target_path, contents)
 
         logical = f"images/{basename}{ext_val}"
@@ -735,6 +751,14 @@ async def upload_user_avatar(file: UploadFile = File(...)):
     avatar_dir = app_config.BASE_DIR / "apps/blog/shared/images"
 
     try:
+        contents = await file.read()
+        if len(contents) > app_config.MAX_UPLOAD_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File too large ({len(contents)} bytes). Maximum allowed is 10MB."
+            )
+        contents = _optimize_raster_image(contents, ext)
+
         # Ensure the shared/images directory exists
         os.makedirs(avatar_dir, exist_ok=True)
 
@@ -750,13 +774,6 @@ async def upload_user_avatar(file: UploadFile = File(...)):
 
         # 3. Save new avatar
         target_path = avatar_dir / f"avatar{ext_val}"
-        contents = await file.read()
-        if len(contents) > app_config.MAX_UPLOAD_SIZE:
-            raise HTTPException(
-                status_code=413,
-                detail=f"File too large ({len(contents)} bytes). Maximum allowed is 10MB."
-            )
-        contents = _optimize_raster_image(contents, ext)
 
         with open(target_path, "wb") as f:
             f.write(contents)

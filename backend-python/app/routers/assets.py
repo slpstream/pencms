@@ -251,6 +251,7 @@ async def upload_entity_asset(
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents))
+        orig_format = img.format
 
         img = ImageOps.exif_transpose(img)
 
@@ -267,13 +268,19 @@ async def upload_entity_asset(
             save_format = "WEBP"
         else:
             final_filename = file.filename
-            save_format = img.format if img.format else "JPEG"
+            save_format = orig_format or "JPEG"
+
+        if save_format == "JPEG" and img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
 
         file_path = f"{asset_dir}/{final_filename}"
         logical = _logical_from_site_path(site_id, file_path)
 
         buf = io.BytesIO()
-        img.save(buf, format=save_format, quality=IMAGE_QUALITY, optimize=True)
+        save_kwargs: dict = {"optimize": True}
+        if save_format in ("JPEG", "WEBP"):
+            save_kwargs["quality"] = IMAGE_QUALITY
+        img.save(buf, format=save_format, **save_kwargs)
         await content_storage.write_bytes(file_path, buf.getvalue())
 
         return {
