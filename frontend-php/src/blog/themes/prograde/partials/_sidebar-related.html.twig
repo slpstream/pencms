@@ -1,0 +1,27 @@
+{% if related_dossiers is not empty %}
+<section class="pg-related-section" aria-label="{{ strings.relatedPosts }}">
+    <h2 class="pg-related-heading">{{ strings.relatedPosts }}</h2>
+    <div class="pg-related-grid">
+        {% for post in related_dossiers %}
+            {% set url = contentUrl(post) %}
+            {% set rel_hero = post.hero_image|default('') %}
+            {% set has_thumb = rel_hero is not empty and rel_hero != 'images/defaulthero.png' and rel_hero != 'images/defaulthero.jpg' %}
+            <a href="{{ url }}" class="pg-related-card">
+                <div class="pg-frame-plate{% if not has_thumb %} pg-plate--slate{% endif %}">
+                    <span class="pg-corner pg-corner--tl" aria-hidden="true"></span>
+                    <span class="pg-corner pg-corner--tr" aria-hidden="true"></span>
+                    <span class="pg-corner pg-corner--bl" aria-hidden="true"></span>
+                    <span class="pg-corner pg-corner--br" aria-hidden="true"></span>
+                    {% if has_thumb %}
+                        <img src="{{ contentAsset(rel_hero) }}" alt="" loading="lazy" decoding="async">
+                    {% else %}
+                        <span class="pg-slate-ghost-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                        <span class="pg-slate-tag">{{ post.category | default('DISPATCH') | upper }}</span>
+                    {% endif %}
+                </div>
+                <h3 class="pg-related-title">{{ post.hero_title | default(post.title) }}</h3>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

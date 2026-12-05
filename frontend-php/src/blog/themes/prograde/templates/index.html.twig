@@ -1,0 +1,174 @@
+{% set body_class = 'page-front' %}
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+{% set lead = dossiers|first %}
+{% set contact_sheet = dossiers|slice(1, 6) %}
+{% set ledger = dossiers|slice(7) %}
+
+<main id="main-content" class="pg-stage">
+    {# ═══ ACT I — FULL-BLEED CINEMA STILL ═══ #}
+    {% if lead is not empty %}
+        {% set lead_url = contentUrl(lead) %}
+        {% set lead_hero = lead.hero_image|default('') %}
+        {% set lead_has_hero = lead_hero is not empty and lead_hero != 'images/defaulthero.jpg' %}
+
+        <article class="pg-still{% if not lead_has_hero %} pg-still--plain{% endif %}">
+            {% if lead_has_hero %}
+                <img src="{{ contentAsset(lead_hero) }}" alt="" class="pg-still-img">
+            {% endif %}
+            <div class="pg-still-scrim" aria-hidden="true"></div>
+            <span class="pg-corner pg-corner--tl" aria-hidden="true"></span>
+            <span class="pg-corner pg-corner--tr" aria-hidden="true"></span>
+            <span class="pg-corner pg-corner--bl" aria-hidden="true"></span>
+            <span class="pg-corner pg-corner--br" aria-hidden="true"></span>
+
+            <div class="pg-still-copy">
+                <div class="pg-still-eyebrow">
+                    {% if lead.pinned|default(false) %}
+                        <span class="pg-pinned-badge">Pinned</span>
+                    {% endif %}
+                    <span class="pg-category-chip">{{ lead.category | default(lead.section | default('FEATURE')) | upper }}</span>
+                    {% if lead.trumpet|default('') is not empty %}
+                        <span class="pg-trumpet">{{ lead.trumpet | striptags }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="pg-still-title">
+                    <a href="{{ lead_url }}">{{ lead.hero_title | default(lead.title | default('Untitled')) }}</a>
+                </h1>
+
+                {% if lead.deck|default('') is not empty %}
+                    <p class="pg-still-deck">{{ lead.deck | striptags }}</p>
+                {% endif %}
+
+                <div class="pg-still-meta">
+                    {% if lead.author|default('') is not empty %}
+                        <span>{{ strings.by | default('By') }} {{ lead.author }}</span>
+                        <span aria-hidden="true">&bull;</span>
+                    {% endif %}
+                    {% if lead.dateline|default('') is not empty %}
+                        <time datetime="{{ lead.date|default('') }}">{{ lead.dateline }}</time>
+                    {% elseif lead.date|default('') is not empty %}
+                        <time datetime="{{ lead.date }}">{{ lead.date | date('Y.m.d') }}</time>
+                    {% endif %}
+                    <a href="{{ lead_url }}" class="pg-cta-btn">
+                        {{ strings.readMore | default('Read Dispatch') }} <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </article>
+    {% else %}
+        <section class="pg-still pg-still--plain">
+            <div class="pg-still-scrim" aria-hidden="true"></div>
+            <div class="pg-still-copy">
+                <div class="pg-still-eyebrow">
+                    <span class="pg-category-chip">MASTERGRADE</span>
+                </div>
+                <h1 class="pg-still-title">{{ sitename | default('MasterGrade') }}</h1>
+                {% if tagline|default('') is not empty %}
+                    <p class="pg-still-deck">{{ tagline }}</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {# ═══ ACT II — SWISS 12-COLUMN CONTACT SHEET ═══ #}
+    {% if contact_sheet is not empty %}
+        <div class="pg-section-head">
+            <span class="pg-section-label">Contact Sheet // Recent Frames</span>
+            <div class="pg-section-rule" role="presentation"></div>
+        </div>
+
+        <section class="pg-contact-sheet" aria-label="Featured dispatches">
+            {% for dossier in contact_sheet %}
+                {% set url = contentUrl(dossier) %}
+                {% set frame_hero = dossier.hero_image|default('') %}
+                {% set frame_has_img = frame_hero is not empty and frame_hero != 'images/defaulthero.jpg' %}
+                {% set frame_num = '%02d'|format(loop.index + 1) %}
+
+                <article class="pg-frame{% if loop.index <= 2 %} pg-frame--lead{% endif %}">
+                    <a href="{{ url }}" class="pg-frame-link">
+                        <div class="pg-frame-plate{% if not frame_has_img %} pg-plate--slate{% endif %}">
+                            <span class="pg-corner pg-corner--tl" aria-hidden="true"></span>
+                            <span class="pg-corner pg-corner--tr" aria-hidden="true"></span>
+                            <span class="pg-corner pg-corner--bl" aria-hidden="true"></span>
+                            <span class="pg-corner pg-corner--br" aria-hidden="true"></span>
+                            <span class="pg-frame-num" aria-hidden="true">{{ frame_num }}</span>
+                            {% if frame_has_img %}
+                                <img src="{{ contentAsset(frame_hero) }}" alt="" loading="lazy" decoding="async">
+                            {% else %}
+                                <span class="pg-slate-ghost-num" aria-hidden="true">{{ frame_num }}</span>
+                                <span class="pg-slate-tag">{{ dossier.category | default(dossier.section | default('DISPATCH')) | upper }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="pg-frame-body">
+                            <div class="pg-frame-eyebrow">
+                                {% if dossier.pinned|default(false) %}
+                                    <span class="pg-pinned-badge">Pinned</span>
+                                {% endif %}
+                                <span class="pg-category-chip">{{ dossier.category | default(dossier.section | default('Post')) | upper }}</span>
+                                {% if dossier.trumpet|default('') is not empty %}
+                                    <span class="pg-trumpet">{{ dossier.trumpet | striptags }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h2 class="pg-frame-title">{{ dossier.hero_title | default(dossier.title | default('Untitled')) }}</h2>
+
+                            {% if dossier.deck|default('') is not empty %}
+                                <p class="pg-frame-deck">{{ dossier.deck | striptags }}</p>
+                            {% endif %}
+
+                            <p class="pg-frame-date">
+                                {% if dossier.dateline|default('') is not empty %}{{ dossier.dateline }}
+                                {% elseif dossier.date|default('') is not empty %}{{ dossier.date | date('Y.m.d') }}
+                                {% endif %}
+                            </p>
+                        </div>
+                    </a>
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {{ theme.partial('sidebar-secondary') | raw }}
+
+    {# ═══ ACT III — THE DAILIES LEDGER ═══ #}
+    {% if ledger is not empty %}
+        <div class="pg-section-head">
+            <span class="pg-section-label">Dailies Ledger // Archive</span>
+            <div class="pg-section-rule" role="presentation"></div>
+        </div>
+
+        <section class="pg-ledger" aria-label="Archive ledger">
+            <ol class="pg-ledger-list">
+                {% for dossier in ledger %}
+                    {% set url = contentUrl(dossier) %}
+                    <li class="pg-ledger-row">
+                        <span class="pg-ledger-no">{{ '%02d'|format(loop.index + 7) }}</span>
+                        <span class="pg-ledger-badges">
+                            {% if dossier.pinned|default(false) %}
+                                <span class="pg-pinned-badge">Pinned</span>
+                            {% endif %}
+                            <span class="pg-category-chip">{{ dossier.category | default('Post') | upper }}</span>
+                        </span>
+                        <div class="pg-ledger-main">
+                            <a href="{{ url }}" class="pg-ledger-title">{{ dossier.hero_title | default(dossier.title | default('Untitled')) }}</a>
+                            {% if dossier.deck|default('') is not empty %}
+                                <p class="pg-ledger-deck">{{ dossier.deck | striptags }}</p>
+                            {% endif %}
+                        </div>
+                        <time datetime="{{ dossier.date|default('') }}" class="pg-ledger-date">
+                            {% if dossier.dateline|default('') is not empty %}{{ dossier.dateline }}
+                            {% elseif dossier.date|default('') is not empty %}{{ dossier.date | date('Y.m.d') }}
+                            {% else %}—{% endif %}
+                        </time>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endif %}
+</main>
+
+{{ theme.partial('footer') | raw }}

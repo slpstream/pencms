@@ -1,0 +1,20 @@
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<header class="site-header">
+    <div class="header-container">
+        <a href="{{ base_path ~ (theme.isStatic() ? 'index.html' : 'index.php') }}" class="brand-wrapper">
+            {% set logo = theme.getLogoUrl() %}
+            {% if logo is not empty %}
+                <img src="{{ logo }}" alt="{{ sitename }}" class="site-logo">
+                <span class="visually-hidden">{{ sitename }}</span>
+            {% else %}
+                <span class="site-title">{{ sitename }}</span>
+            {% endif %}
+        </a>
+
+        <div class="header-actions">
+            {{ theme.partial('language-switcher') | raw }}
+            {{ theme.partial('navbar') | raw }}
+        </div>
+    </div>
+</header>

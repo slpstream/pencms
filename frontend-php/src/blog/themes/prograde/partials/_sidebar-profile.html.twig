@@ -1,0 +1,17 @@
+{% if author.avatar|default('') is not empty or author.bio|default('') is not empty or author.website|default('') is not empty or author.social|default('') is not empty %}
+<aside class="pg-author-bar" aria-label="Author">
+    {% if author.avatar|default('') is not empty %}
+        <img src="{{ author.avatar }}" alt="{{ author.display_name|e }}" class="pg-author-avatar">
+    {% endif %}
+    <div class="pg-author-info">
+        <span class="pg-author-kicker">Author // Credit</span>
+        <h3 class="pg-author-name">{{ author.display_name|e }}</h3>
+        {% if author.bio|default('') is not empty %}
+            <p class="pg-author-bio">{{ author.bio|e }}</p>
+        {% endif %}
+        {% if author.website|default('') is not empty %}
+            <a href="{{ author.website }}" class="pg-author-link" target="_blank" rel="noopener noreferrer">Visit Website &rarr;</a>
+        {% endif %}
+    </div>
+</aside>
+{% endif %}

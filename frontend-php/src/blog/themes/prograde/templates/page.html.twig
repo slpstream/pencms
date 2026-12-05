@@ -1,0 +1,41 @@
+{{ theme.partial('head') | raw }}
+{{ theme.partial('header') | raw }}
+
+{% set has_hero = (hero_image|default('')) is not empty and hero_image|default('') != 'images/defaulthero.jpg' %}
+
+<main id="main-content" class="pg-chamber-page">
+    <div class="pg-beam" aria-hidden="true"></div>
+
+    <div class="pg-reading-column">
+        <header class="post-detail-header">
+            <h1 class="post-detail-title">{{ hero_title | default(title | default('Untitled')) }}</h1>
+            {% if deck is defined and deck is not empty %}
+                <div class="post-detail-deck">{{ deck | raw }}</div>
+            {% endif %}
+        </header>
+    </div>
+
+    {% if has_hero %}
+        <figure class="pg-hero-stage">
+            <span class="pg-corner pg-corner--tl" aria-hidden="true"></span>
+            <span class="pg-corner pg-corner--tr" aria-hidden="true"></span>
+            <span class="pg-corner pg-corner--bl" aria-hidden="true"></span>
+            <span class="pg-corner pg-corner--br" aria-hidden="true"></span>
+            <img src="{{ contentAsset(hero_image) }}" alt="{{ hero_title | default('') }}">
+        </figure>
+    {% endif %}
+
+    <div class="pg-reading-column">
+        <article>
+            <div class="article-content traven-preview">
+                {{ page_content | raw }}
+            </div>
+        </article>
+
+        {{ theme.partial('faqs') | raw }}
+    </div>
+
+    {{ theme.partial('sidebar-secondary') | raw }}
+</main>
+
+{{ theme.partial('footer') | raw }}
