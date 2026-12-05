@@ -134,14 +134,14 @@
 
     {{ theme.partial('sidebar-secondary') | raw }}
 
-    {# ═══ ACT III — THE DAILIES LEDGER ═══ #}
+    {# ═══ ACT III — CALL SHEET ARCHIVE ═══ #}
     {% if ledger is not empty %}
         <div class="pg-section-head">
-            <span class="pg-section-label">Dailies Ledger // Archive</span>
+            <span class="pg-section-label">Call Sheet // Archive</span>
             <div class="pg-section-rule" role="presentation"></div>
         </div>
 
-        <section class="pg-ledger" aria-label="Archive ledger">
+        <section class="pg-ledger" aria-label="Call sheet archive">
             <ol class="pg-ledger-list">
                 {% for dossier in ledger %}
                     {% set url = contentUrl(dossier) %}
