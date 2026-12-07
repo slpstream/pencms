@@ -622,19 +622,27 @@ class PostRenderer {
             return $key;
         }, $markdown);
 
-        // 3. Protect display math ($$ ... $$)
+        // 3. Protect display math ($$ ... $$ and \[ ... \])
         $mathPlaceholderIndex = 0;
-        $markdown = preg_replace_callback('/(\$\$.*?\$\$)/s', function($matches) use (&$mathPlaceholders, &$mathPlaceholderIndex) {
+        $markdown = preg_replace_callback('/(?<!\\\\)((?:\\\\\\\\)*)(\$\$.+?(?<!\\\\)(?:\\\\\\\\)*\$\$)/s', function($matches) use (&$mathPlaceholders, &$mathPlaceholderIndex) {
             $key = "%%DISPLAYMATH_" . $mathPlaceholderIndex++ . "%%";
-            $mathPlaceholders[$key] = $matches[1];
-            return $key;
+            $mathPlaceholders[$key] = htmlspecialchars($matches[2], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return $matches[1] . $key;
         }, $markdown);
 
-        // 4. Protect inline math ($ ... $)
-        $markdown = preg_replace_callback('/(?<!\$)\$([^$\s](?:[^$]*[^$\s])?)\$(?!\$)/', function($matches) use (&$mathPlaceholders, &$mathPlaceholderIndex) {
+        $markdown = preg_replace_callback('/(?<!\\\\)((?:\\\\\\\\)*)(\\\\\[.+?(?<!\\\\)(?:\\\\\\\\)*\\\\\])/s', function($matches) use (&$mathPlaceholders, &$mathPlaceholderIndex) {
+            $key = "%%DISPLAYMATH_" . $mathPlaceholderIndex++ . "%%";
+            $mathPlaceholders[$key] = htmlspecialchars($matches[2], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return $matches[1] . $key;
+        }, $markdown);
+
+        // 4. Protect inline math (\( ... \)) — single-$ is intentionally NOT treated as math
+        // so currency amounts like "$10 ... $2" never suppress Markdown formatting.
+        // Disallow blank lines inside \( ... \) so an unclosed \( never swallows later paragraphs.
+        $markdown = preg_replace_callback('/(?<!\\\\)((?:\\\\\\\\)*)(\\\\\((?:(?!\r?\n[ \t]*\r?\n).)+?(?<!\\\\)(?:\\\\\\\\)*\\\\\))/s', function($matches) use (&$mathPlaceholders, &$mathPlaceholderIndex) {
             $key = "%%INLINEMATH_" . $mathPlaceholderIndex++ . "%%";
-            $mathPlaceholders[$key] = $matches[0];
-            return $key;
+            $mathPlaceholders[$key] = htmlspecialchars($matches[2], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return $matches[1] . $key;
         }, $markdown);
 
         // 5. Replace subscript ~text~ with <sub>text</sub>
