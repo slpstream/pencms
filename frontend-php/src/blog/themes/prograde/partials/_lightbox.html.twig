@@ -1,0 +1,43 @@
+<dialog id="pg-lightbox" class="pg-lightbox" closedby="any" aria-label="Image viewer">
+    <span class="pg-corner pg-corner--tl" aria-hidden="true"></span>
+    <span class="pg-corner pg-corner--tr" aria-hidden="true"></span>
+    <span class="pg-corner pg-corner--bl" aria-hidden="true"></span>
+    <span class="pg-corner pg-corner--br" aria-hidden="true"></span>
+
+    <header class="pg-lightbox-bar">
+        <div class="pg-lightbox-meta">
+            <span class="pg-lightbox-counter" aria-live="polite"></span>
+            <span class="pg-lightbox-dims" hidden></span>
+        </div>
+        <div class="pg-lightbox-actions">
+            <button type="button" class="pg-lightbox-btn pg-lightbox-zoom" aria-pressed="false" aria-label="View image at actual size" hidden>1:1</button>
+            <button type="button" class="pg-lightbox-btn pg-lightbox-close" aria-label="Close image viewer" autofocus>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+                </svg>
+                <span>Close</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="pg-lightbox-stage">
+        <button type="button" class="pg-lightbox-nav pg-lightbox-prev" aria-label="Previous image" hidden>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M11.5 3.5L6 9L11.5 14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/>
+            </svg>
+        </button>
+
+        <figure class="pg-lightbox-figure">
+            <div class="pg-lightbox-viewport">
+                <img class="pg-lightbox-img" src="" alt="">
+            </div>
+            <figcaption class="pg-lightbox-caption" hidden></figcaption>
+        </figure>
+
+        <button type="button" class="pg-lightbox-nav pg-lightbox-next" aria-label="Next image" hidden>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M6.5 3.5L12 9L6.5 14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/>
+            </svg>
+        </button>
+    </div>
+</dialog>
